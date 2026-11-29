@@ -12,6 +12,7 @@ import sys
 import threading
 import tkinter as tk
 import importlib.util
+import ssl
 import webbrowser
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
@@ -21,6 +22,20 @@ from google_viewer import google_coordinates, provider_for_url
 
 
 EXAMPLE = "https://yandex.com.tr/maps/?panorama%5Bpoint%5D=27.256962%2C36.983768"
+
+
+def configure_tls_certificates():
+    """Use a bundled CA store for HTTPS in a frozen macOS application.
+
+    Homebrew's Python can find certificates on the build machine while the
+    frozen executable cannot rely on the same paths on another Mac.
+    """
+    if getattr(sys, "frozen", False):
+        import certifi
+        ca_file = certifi.where()
+        os.environ["SSL_CERT_FILE"] = ca_file
+        os.environ["REQUESTS_CA_BUNDLE"] = ca_file
+        ssl.create_default_context(cafile=ca_file)
 
 
 def identify(value):
@@ -284,6 +299,7 @@ class App:
 
 
 if __name__ == "__main__":
+    configure_tls_certificates()
     if "--bundle-check" in sys.argv:
         # Executed inside the frozen .app by CI, before creating any GUI window.
         from streetlevel import streetview, yandex

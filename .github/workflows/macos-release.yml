@@ -9,6 +9,11 @@ on:
 permissions:
   contents: write
 
+# Parallel hdiutil invocations on hosted macOS runners can return Resource busy.
+concurrency:
+  group: panorama-studio-macos-dmg
+  cancel-in-progress: false
+
 jobs:
   macos-arm64:
     name: Apple Silicon macOS uygulaması

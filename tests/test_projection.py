@@ -29,6 +29,15 @@ class ProjectionTests(unittest.TestCase):
         result = perspective(source, 101, 101, pitch=30, fov=60)
         self.assertAlmostEqual(result.getpixel((50, 50))[0], 75, delta=2)
 
+    def test_horizon_offset_for_partial_yandex_image(self):
+        # A Yandex strip may place the true horizon at 73% image height.
+        source = Image.new("RGB", (900, 300))
+        for y in range(300):
+            for x in range(900):
+                source.putpixel((x, y), (y, 0, 0))
+        result = perspective(source, 101, 101, pitch=0, fov=70, horizon=.73)
+        self.assertAlmostEqual(result.getpixel((50, 50))[0], 218, delta=2)
+
 
 if __name__ == "__main__":
     unittest.main()

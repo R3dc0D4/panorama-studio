@@ -9,11 +9,11 @@ Panorama Studio, tek bir panorama adresinden görüntü almanıza; 360° görün
 ## 📥 Mac'e indir ve çalıştır
 
 1. **[GitHub Releases — Son sürüm](https://github.com/R3dc0D4/panorama-studio/releases)** sayfasına girin.
-2. İlgili sürümün **Assets** bölümünden `Panorama-Studio-macOS-Apple-Silicon.zip` dosyasını indirin.
-3. ZIP'i açın ve **Panorama Studio.app** dosyasını **Uygulamalar (Applications)** klasörüne taşıyın.
+2. İlgili sürümün **Assets** bölümünden `Panorama-Studio-macOS-Apple-Silicon.dmg` dosyasını indirin.
+3. DMG'yi açın ve **Panorama Studio.app** simgesini **Applications / Uygulamalar** kısayoluna sürükleyin.
 4. İlk açılışta macOS, uygulama imzasız olduğu için uyarı gösterebilir. Kaynağa güveniyorsanız **Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç** yolundan izin verebilirsiniz.
 
-**Not:** Releases sayfasında ZIP görünmüyorsa sürüm derlemesi henüz tamamlanmamış olabilir. Bu durumda **Actions** sekmesindeki *macOS Uygulama Paketi* çalışmasını kontrol edin veya aşağıdaki kaynak koddan derleme yöntemini kullanın.
+**Not:** Releases sayfasında DMG görünmüyorsa sürüm derlemesi henüz tamamlanmamış olabilir. Bu durumda **Actions** sekmesindeki *macOS Uygulama Paketi* çalışmasını kontrol edin veya aşağıdaki kaynak koddan derleme yöntemini kullanın.
 
 ## ✨ Özellikler
 

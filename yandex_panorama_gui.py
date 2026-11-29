@@ -284,6 +284,12 @@ class App:
 
 
 if __name__ == "__main__":
+    if "--bundle-check" in sys.argv:
+        # Executed inside the frozen .app by CI, before creating any GUI window.
+        from streetlevel import streetview, yandex
+        import pyexiv2
+        print("Panorama Studio bundle dependencies OK", pyexiv2.__version__)
+        sys.exit(0)
     window = tk.Tk()
     App(window)
     window.mainloop()

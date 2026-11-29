@@ -39,13 +39,16 @@ python -m pip install --no-deps streetlevel==0.13.0
 # gettext). Repair the wheel so those libraries travel with the application.
 brew install inih brotli gettext
 python -m pip install 'delocate>=0.13,<1'
-mkdir -p .build-wheels .build-repaired
-python -m pip download --no-deps --dest .build-wheels 'pyexiv2==2.16.1'
-delocate-wheel -v -w .build-repaired .build-wheels/pyexiv2-*.whl
-python -m pip install --force-reinstall --no-deps .build-repaired/pyexiv2-*.whl
+PYEXIV2_DIR="$(python -c 'import importlib.util, pathlib; print(pathlib.Path(importlib.util.find_spec("pyexiv2").origin).parent)')"
+EXIV2_LIB="$PYEXIV2_DIR/lib/libexiv2.dylib"
+# The wheel refers to a versioned @rpath library which it does not actually
+# ship. Point both binaries to the adjacent, existing library before repair.
+install_name_tool -change '@rpath/libexiv2.28.dylib' '@loader_path/libexiv2.dylib' \
+  "$PYEXIV2_DIR/lib/exiv2api.so"
+install_name_tool -change '@rpath/libexiv2.28.dylib' '@loader_path/libexiv2.dylib' \
+  "$EXIV2_LIB"
+delocate-path -v -d "$PYEXIV2_DIR/.dylibs" "$PYEXIV2_DIR"
 
-# Some pyexiv2 binaries still request this versioned @rpath filename.
-EXIV2_LIB="$(python -c 'import importlib.util, pathlib; print(pathlib.Path(importlib.util.find_spec("pyexiv2").origin).parent / "lib/libexiv2.dylib")')"
 mkdir -p .build-exiv2
 cp "$EXIV2_LIB" .build-exiv2/libexiv2.28.dylib
 python -m PyInstaller --noconfirm --clean --windowed --name 'Panorama Studio' \

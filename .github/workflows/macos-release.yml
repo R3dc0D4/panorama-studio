@@ -1,6 +1,8 @@
 name: macOS Uygulama Paketi
 
 on:
+  push:
+    branches: [main]
   release:
     types: [published]
 
@@ -23,6 +25,11 @@ jobs:
           PANORAMA_PYTHON: /opt/homebrew/opt/python@3.13/bin/python3.13
         run: zsh build_macos.sh
 
+      - name: Paket içindeki yerel kütüphaneleri doğrula
+        run: |
+          test -f 'dist/Panorama Studio.app/Contents/Frameworks/pyexiv2/lib/libexiv2.28.dylib'
+          'dist/Panorama Studio.app/Contents/MacOS/Panorama Studio' --bundle-check
+
       - name: Sürükle-bırak DMG paketi oluştur
         run: |
           mkdir -p release-dmg
@@ -31,6 +38,7 @@ jobs:
           hdiutil create -volname 'Panorama Studio' -srcfolder release-dmg -format UDZO -ov 'Panorama-Studio-macOS-Apple-Silicon.dmg'
 
       - name: DMG paketini GitHub sürümüne ekle
+        if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release upload "${GITHUB_REF_NAME}" 'Panorama-Studio-macOS-Apple-Silicon.dmg' --clobber

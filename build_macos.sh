@@ -34,8 +34,16 @@ source .build-venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements-build.txt
 python -m pip install --no-deps streetlevel==0.13.0
+
+# pyexiv2's macOS extension refers to @rpath/libexiv2.28.dylib, while the
+# wheel only provides libexiv2.dylib. Without a second filename it can silently
+# resolve against Homebrew on build machines, then fail on other people's Macs.
+EXIV2_LIB="$(python -c 'import pyexiv2.lib, pathlib; print(pathlib.Path(pyexiv2.lib.__file__).parent / "libexiv2.dylib")')"
+mkdir -p .build-exiv2
+cp "$EXIV2_LIB" .build-exiv2/libexiv2.28.dylib
 python -m PyInstaller --noconfirm --clean --windowed --name 'Panorama Studio' \
   --collect-all PIL --collect-binaries pyexiv2 \
+  --add-binary '.build-exiv2/libexiv2.28.dylib:pyexiv2/lib' \
   yandex_panorama_gui.py
 
 echo ""

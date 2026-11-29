@@ -56,6 +56,21 @@ python -m PyInstaller --noconfirm --clean --windowed --name 'Panorama Studio' \
   --add-binary '.build-exiv2/libexiv2.28.dylib:pyexiv2/lib' \
   yandex_panorama_gui.py
 
+# PyInstaller's macOS bundle otherwise shows 0.0.0 in Finder > Get Info
+# and the system About dialog. Use a release-supplied version when available.
+APP_VERSION="${PANORAMA_VERSION:-0.1.4}"
+if [[ ! "$APP_VERSION" =~ '^[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?echo ""
+echo "Hazır: $(pwd)/dist/Panorama Studio.app"
+echo "Uygulamayı /Applications klasörüne taşıyabilirsiniz."
+ ]]; then
+  echo "Geçersiz uygulama sürümü: $APP_VERSION"
+  exit 1
+fi
+APP_PLIST='dist/Panorama Studio.app/Contents/Info.plist'
+/usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $APP_VERSION" "$APP_PLIST"
+/usr/libexec/PlistBuddy -c "Set :CFBundleVersion $APP_VERSION" "$APP_PLIST"
+/usr/bin/plutil -lint "$APP_PLIST"
+
 echo ""
 echo "Hazır: $(pwd)/dist/Panorama Studio.app"
 echo "Uygulamayı /Applications klasörüne taşıyabilirsiniz."

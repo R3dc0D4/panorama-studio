@@ -1,6 +1,6 @@
 import unittest
 from PIL import Image
-from panorama_projection import perspective
+from panorama_projection import is_panorama_size, perspective
 
 
 class ProjectionTests(unittest.TestCase):
@@ -13,6 +13,21 @@ class ProjectionTests(unittest.TestCase):
     def test_invalid_size(self):
         with self.assertRaises(ValueError):
             perspective(Image.new("RGB", (20, 10)), 0, 100)
+
+    def test_yandex_wide_strip_recognized(self):
+        self.assertTrue(is_panorama_size((9000, 3000)))
+        self.assertTrue(is_panorama_size((8000, 4000)))
+        self.assertFalse(is_panorama_size((1920, 1080)))
+
+    def test_vertical_mapping_uses_partial_panorama_coverage(self):
+        # In a 3:1 Yandex strip the vertical extent is about 120 degrees.
+        # Looking 30° up lands a quarter of the way down the source.
+        source = Image.new("RGB", (900, 300), (0, 0, 0))
+        for y in range(300):
+            for x in range(900):
+                source.putpixel((x, y), (y, 0, 0))
+        result = perspective(source, 101, 101, pitch=30, fov=60)
+        self.assertAlmostEqual(result.getpixel((50, 50))[0], 75, delta=2)
 
 
 if __name__ == "__main__":

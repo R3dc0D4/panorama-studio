@@ -52,7 +52,7 @@ python -c 'import sys; from delocate.delocating import delocate_path; delocate_p
 mkdir -p .build-exiv2
 cp "$EXIV2_LIB" .build-exiv2/libexiv2.28.dylib
 python -m PyInstaller --noconfirm --clean --windowed --name 'Panorama Studio' \
-  --collect-all PIL --collect-binaries pyexiv2 \
+  --collect-all PIL --collect-binaries pyexiv2 --collect-data certifi \
   --add-binary '.build-exiv2/libexiv2.28.dylib:pyexiv2/lib' \
   yandex_panorama_gui.py
 

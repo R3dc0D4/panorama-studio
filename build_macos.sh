@@ -58,7 +58,7 @@ python -m PyInstaller --noconfirm --clean --windowed --name 'Panorama Studio' \
 
 # PyInstaller's macOS bundle otherwise shows 0.0.0 in Finder > Get Info
 # and the system About dialog. Use a release-supplied version when available.
-APP_VERSION="${PANORAMA_VERSION:-0.1.4}"
+APP_VERSION="${PANORAMA_VERSION:-0.1.5}"
 if [[ ! "$APP_VERSION" =~ '^[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?echo ""
 echo "Hazır: $(pwd)/dist/Panorama Studio.app"
 echo "Uygulamayı /Applications klasörüne taşıyabilirsiniz."

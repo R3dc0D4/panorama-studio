@@ -37,6 +37,16 @@ jobs:
           ln -s /Applications 'release-dmg/Applications'
           hdiutil create -volname 'Panorama Studio' -srcfolder release-dmg -format UDZO -ov 'Panorama-Studio-macOS-Apple-Silicon.dmg'
 
+      - name: Sertifika düzeltmesi sürümünü yayımla
+        if: github.event_name == 'push' && github.event.head_commit.message == 'release: v0.1.2 certificate fix'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v0.1.2 'Panorama-Studio-macOS-Apple-Silicon.dmg' \
+            --target "$GITHUB_SHA" \
+            --title 'Panorama Studio v0.1.2 — HTTPS sertifika düzeltmesi' \
+            --notes 'Google Street View panorama parçaları indirilirken yaşanan SSL sertifika doğrulama hatası düzeltildi. Uygulama artık kendi paketine eklenen güvenilir CA sertifikalarını kullanır. SSL doğrulaması açık kalır. Apple Silicon macOS DMG paketi ve bağımlılık testi bu sürümün parçasıdır.'
+
       - name: DMG paketini GitHub sürümüne ekle
         if: github.event_name == 'release'
         env:

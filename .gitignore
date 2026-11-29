@@ -1,4 +1,5 @@
 .build-venv/
+.build-exiv2/
 .venv/
 build/
 dist/

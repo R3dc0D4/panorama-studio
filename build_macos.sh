@@ -35,10 +35,17 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements-build.txt
 python -m pip install --no-deps streetlevel==0.13.0
 
-# pyexiv2's macOS extension refers to @rpath/libexiv2.28.dylib, while the
-# wheel only provides libexiv2.dylib. Without a second filename it can silently
-# resolve against Homebrew on build machines, then fail on other people's Macs.
-EXIV2_LIB="$(python -c 'import pyexiv2.lib, pathlib; print(pathlib.Path(pyexiv2.lib.__file__).parent / "libexiv2.dylib")')"
+# pyexiv2's macOS wheel links against Homebrew libraries (inih, brotli,
+# gettext). Repair the wheel so those libraries travel with the application.
+brew install inih brotli gettext
+python -m pip install 'delocate>=0.13,<1'
+mkdir -p .build-wheels .build-repaired
+python -m pip download --no-deps --dest .build-wheels 'pyexiv2==2.16.1'
+delocate-wheel -v -w .build-repaired .build-wheels/pyexiv2-*.whl
+python -m pip install --force-reinstall --no-deps .build-repaired/pyexiv2-*.whl
+
+# Some pyexiv2 binaries still request this versioned @rpath filename.
+EXIV2_LIB="$(python -c 'import importlib.util, pathlib; print(pathlib.Path(importlib.util.find_spec("pyexiv2").origin).parent / "lib/libexiv2.dylib")')"
 mkdir -p .build-exiv2
 cp "$EXIV2_LIB" .build-exiv2/libexiv2.28.dylib
 python -m PyInstaller --noconfirm --clean --windowed --name 'Panorama Studio' \

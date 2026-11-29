@@ -1,0 +1,12 @@
+Pillow>=10,<13
+requests>=2.31,<3
+pyinstaller>=6.11,<7
+aiohttp>=3.10,<4
+pyexiv2>=2.16,<3
+protobuf>=5,<8
+pycryptodome>=3,<5
+numpy>=2,<3
+pyproj>=3.6,<4
+scipy>=1.14,<2
+bd09convertor==0.0.3
+coordinatesconverter==0.1.5

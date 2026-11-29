@@ -1,6 +1,12 @@
-"""Equirectangular panorama to perspective conversion."""
+"""Full or vertically cropped 360-degree panorama to perspective conversion."""
 import numpy as np
 from PIL import Image
+
+
+def is_panorama_size(size):
+    """A wide strip can still cover 360° horizontally without covering the poles."""
+    width, height = size
+    return height > 0 and 1.8 < width / height <= 6.0
 
 
 def perspective(image, width, height, yaw=0, pitch=0, fov=85):
@@ -21,8 +27,12 @@ def perspective(image, width, height, yaw=0, pitch=0, fov=85):
     lat = np.arcsin(np.clip(yp, -1, 1))
     source = np.asarray(image.convert("RGB"))
     sh, sw = source.shape[:2]
+    # Full equirectangular images are 2:1 (180° vertically). Yandex also
+    # supplies 360° horizontal strips with less vertical sky/ground coverage;
+    # their vertical angular extent follows the same pixels-per-degree scale.
+    vertical_fov = np.deg2rad(min(180.0, 360.0 * sh / sw))
     u = ((lon/(2*np.pi) + .5)*sw) % sw
-    v = np.clip((.5-lat/np.pi)*(sh-1), 0, sh-1)
+    v = np.clip((.5-lat/vertical_fov)*(sh-1), 0, sh-1)
     x0 = np.floor(u).astype(np.int32); y0 = np.floor(v).astype(np.int32)
     x1 = (x0+1)%sw; y1 = np.minimum(y0+1, sh-1)
     dx = (u-x0)[...,None]; dy = (v-y0)[...,None]

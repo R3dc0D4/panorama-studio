@@ -23,10 +23,14 @@ jobs:
           PANORAMA_PYTHON: /opt/homebrew/opt/python@3.13/bin/python3.13
         run: zsh build_macos.sh
 
-      - name: Uygulamayı ZIP paketine dönüştür
-        run: ditto -c -k --sequesterRsrc --keepParent 'dist/Panorama Studio.app' 'Panorama-Studio-macOS-Apple-Silicon.zip'
+      - name: Sürükle-bırak DMG paketi oluştur
+        run: |
+          mkdir -p release-dmg
+          ditto 'dist/Panorama Studio.app' 'release-dmg/Panorama Studio.app'
+          ln -s /Applications 'release-dmg/Applications'
+          hdiutil create -volname 'Panorama Studio' -srcfolder release-dmg -format UDZO -ov 'Panorama-Studio-macOS-Apple-Silicon.dmg'
 
-      - name: ZIP paketini GitHub sürümüne ekle
+      - name: DMG paketini GitHub sürümüne ekle
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "${GITHUB_REF_NAME}" 'Panorama-Studio-macOS-Apple-Silicon.zip' --clobber
+        run: gh release upload "${GITHUB_REF_NAME}" 'Panorama-Studio-macOS-Apple-Silicon.dmg' --clobber

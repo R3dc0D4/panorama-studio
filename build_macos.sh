@@ -47,7 +47,7 @@ install_name_tool -change '@rpath/libexiv2.28.dylib' '@loader_path/libexiv2.dyli
   "$PYEXIV2_DIR/lib/exiv2api.so"
 install_name_tool -change '@rpath/libexiv2.28.dylib' '@loader_path/libexiv2.dylib' \
   "$EXIV2_LIB"
-delocate-path -v -d "$PYEXIV2_DIR/.dylibs" "$PYEXIV2_DIR"
+python -c 'import sys; from delocate.delocating import delocate_path; delocate_path(sys.argv[1], sys.argv[1] + "/.dylibs")' "$PYEXIV2_DIR"
 
 mkdir -p .build-exiv2
 cp "$EXIV2_LIB" .build-exiv2/libexiv2.28.dylib

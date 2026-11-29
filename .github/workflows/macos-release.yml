@@ -28,12 +28,15 @@ jobs:
       - name: Panorama Studio.app oluştur
         env:
           PANORAMA_PYTHON: /opt/homebrew/opt/python@3.13/bin/python3.13
+          PANORAMA_VERSION: 0.1.5
         run: zsh build_macos.sh
 
       - name: Paket içindeki yerel kütüphaneleri doğrula
         run: |
           test -f 'dist/Panorama Studio.app/Contents/Frameworks/pyexiv2/lib/libexiv2.28.dylib'
           'dist/Panorama Studio.app/Contents/MacOS/Panorama Studio' --bundle-check
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' 'dist/Panorama Studio.app/Contents/Info.plist')" = '0.1.5'
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' 'dist/Panorama Studio.app/Contents/Info.plist')" = '0.1.5'
 
       - name: Sürükle-bırak DMG paketi oluştur
         run: |
@@ -42,15 +45,15 @@ jobs:
           ln -s /Applications 'release-dmg/Applications'
           hdiutil create -volname 'Panorama Studio' -srcfolder release-dmg -format UDZO -ov 'Panorama-Studio-macOS-Apple-Silicon.dmg'
 
-      - name: Sertifika düzeltmesi sürümünü yayımla
-        if: "github.event_name == 'push' && github.event.head_commit.message == 'release: v0.1.4 Yandex horizon'"
+      - name: macOS sürüm bilgisi düzeltmesini yayımla
+        if: "github.event_name == 'push' && github.event.head_commit.message == 'release: v0.1.5 macOS about version'"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create v0.1.4 'Panorama-Studio-macOS-Apple-Silicon.dmg' \
+          gh release create v0.1.5 'Panorama-Studio-macOS-Apple-Silicon.dmg' \
             --target "$GITHUB_SHA" \
-            --title 'Panorama Studio v0.1.4 — Yandex ufuk hizası' \
-            --notes 'Yandex kısmi panorama görüntülerinde ufuk çizgisi artık görüntünün ortasına zorlanmıyor. Varsayılan ufuk hizası ve daraltılmış başlangıç görüş açısı daha doğal bir perspektif sağlar. Düzenleyiciye Ufuk hizası kaydırıcısı eklendi. Google panorama davranışı korundu. 14 birim test geçti.'
+            --title 'Panorama Studio v0.1.5 — macOS sürüm bilgisi düzeltmesi' \
+            --notes 'macOS Hakkında penceresinde görünen 0.0.0 sürüm numarası düzeltildi. Info.plist içinde CFBundleShortVersionString ve CFBundleVersion artık gerçek sürümü (0.1.5) gösteriyor. Önceki Yandex perspektif iyileştirmeleri korunuyor.'
 
       - name: DMG paketini GitHub sürümüne ekle
         if: github.event_name == 'release'

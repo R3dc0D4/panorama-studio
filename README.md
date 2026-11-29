@@ -1,31 +1,55 @@
 # Panorama Studio
 
-An open-source desktop tool for turning panorama views or your own photographs into clear, shareable directions and location illustrations.
+**Yandex Panorama ve Google Street View görüntülerinden sade, paylaşılabilir yol tarifi görselleri hazırlamak için açık kaynak macOS uygulaması.**
 
-**Status: early macOS preview (v0.1.0).** Yandex Panorama and Google Street View single-image downloads are supported, as is the local perspective editor. This is not a bulk downloader.
+Panorama Studio, tek bir panorama adresinden görüntü almanıza; 360° görünümde bakış açısı ve kadraj belirlemenize; ok, çember, dikdörtgen ve yazı eklemenize yardımcı olur. **Toplu indirme, otomatik arşiv veya erişim engellerini aşma özelliği yoktur.**
 
-## Features
+> **Durum:** İlk önizleme sürümü (v0.1.0). Apple Silicon (M1/M2/M3/M4) Mac'ler hedeflenmiştir. Uygulama şu anda Apple tarafından noter onaylı veya geliştirici sertifikasıyla imzalı değildir.
 
-- Paste a Yandex Maps panorama URL or coordinates to retrieve a panorama.
-- Recognize Google Maps / Street View links and allow a user-initiated single panorama download without API keys.
-- Choose an available resolution and a destination folder.
-- Open a locally available image in the editor.
-- Look around a 360° panorama with mouse drag and wheel zoom; select a perspective crop.
-- Add arrows, circles, rectangles and text; move, resize and delete annotations; undo/redo.
-- Export PNG or JPEG, or copy an image to the macOS clipboard, without changing the original.
-- Bundled macOS app build; no system-wide pip install is required at runtime.
+## 📥 Mac'e indir ve çalıştır
 
-## Build on macOS (Apple Silicon)
+1. **[GitHub Releases — Son sürüm](https://github.com/R3dc0D4/panorama-studio/releases)** sayfasına girin.
+2. İlgili sürümün **Assets** bölümünden `Panorama-Studio-macOS-Apple-Silicon.zip` dosyasını indirin.
+3. ZIP'i açın ve **Panorama Studio.app** dosyasını **Uygulamalar (Applications)** klasörüne taşıyın.
+4. İlk açılışta macOS, uygulama imzasız olduğu için uyarı gösterebilir. Kaynağa güveniyorsanız **Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç** yolundan izin verebilirsiniz.
 
-Requires Homebrew. From a terminal in this folder:
+**Not:** Releases sayfasında ZIP görünmüyorsa sürüm derlemesi henüz tamamlanmamış olabilir. Bu durumda **Actions** sekmesindeki *macOS Uygulama Paketi* çalışmasını kontrol edin veya aşağıdaki kaynak koddan derleme yöntemini kullanın.
+
+## ✨ Özellikler
+
+- Yandex Maps panorama bağlantısını veya koordinatlarını yapıştırarak **tek panorama** indirme
+- Google Maps / Street View bağlantısından, API anahtarı olmadan **kullanıcının başlattığı tek görüntü** indirmesi
+- Çözünürlük ve kayıt dizini seçimi
+- 360° panoramada fareyle bakış yönü değiştirme ve tekerlekle yakınlaşma
+- Perspektif görünümü, kadraj ve kırpma
+- Ok, çember, dikdörtgen ve metin ekleme
+- İşaretleri seçme, taşıma, boyutlandırma, silme; renk, çizgi ve yazı boyutu ayarları
+- Geri al / yinele; PNG ve JPEG dışa aktarma; macOS panosuna kopyalama
+- Orijinal dosyayı değiştirmeyen düzenleme; perspektif dışa aktarmada azami 3840 piksel genişlik
+
+## 🧭 Kullanım
+
+1. Yandex Panorama veya Google Street View'da istediğiniz konumu açın.
+2. Tarayıcının adres çubuğundaki tam bağlantıyı kopyalayıp uygulamadaki **bağlantı** alanına yapıştırın.
+3. **Panoramayı İndir** düğmesiyle tek görüntüyü kaydedin.
+4. **Görsel Düzenle** ile görüntüyü açın. **Bakış** aracını sürükleyin, tekerlekle yakınlaşın; **Kadraj** ve işaretleme araçlarını kullanın.
+5. Görüntüyü PNG/JPEG olarak kaydedin veya panoya kopyalayın.
+
+**Google bağlantıları:** Tam Google Maps bağlantısında `@enlem,boylam` koordinatları bulunmalıdır. Koordinat içermeyen kısa bağlantı veya yalnızca panorama kimliği bu sürümde doğrudan indirilemeyebilir.
+
+## 🛠 Kaynak koddan derleme
+
+Apple Silicon macOS ve [Homebrew](https://brew.sh) gereklidir:
 
 ```sh
+git clone https://github.com/R3dc0D4/panorama-studio.git
+cd panorama-studio
 zsh build_macos.sh
 ```
 
-The script prepares an isolated `.build-venv`, installs build requirements and creates `dist/Panorama Studio.app`. It may install Homebrew Python and Tkinter if missing.
+İlk derlemede Python, Tkinter ve Python bağımlılıkları yüklenebilir. Derleme sonunda `dist/Panorama Studio.app` oluşur.
 
-To run from source instead:
+Kaynak koddan çalıştırmak için:
 
 ```sh
 python3 -m venv .venv
@@ -34,34 +58,20 @@ python3 -m venv .venv
 .venv/bin/python yandex_panorama_gui.py
 ```
 
-## Google workflow (no API key)
+Testler:
 
-Open the desired Google Street View panorama in Google Maps and copy the complete URL (with `@latitude,longitude`). Paste it and choose **PANORAMAYI İNDİR**. The app retrieves one panorama on explicit user request. Google panorama IDs and short links without coordinates are not yet resolved for downloading; such links may be opened in a browser. Open a downloaded image with **Görsel Düzenle…** to annotate it. There is no bulk scan, automated archiving or access-control bypass.
+```sh
+python3 -m unittest discover -s tests -v
+```
 
-## Provider rights and attribution
+## ⚖️ Lisans, görsel hakları ve sorumluluk
 
-The MIT license applies **only to this project's source code**, not to maps or imagery provided by Yandex, Google, or others. Follow each provider's applicable terms, copyright notices, and attribution requirements. The local editor should be used with images you have the rights to edit and share. A disclaimer does not itself grant rights to third-party imagery.
+Bu projenin **kaynak kodu MIT lisanslıdır**. MIT lisansı, Google veya Yandex'e ait harita ve panorama görsellerine hak vermez. Üçüncü taraf sağlayıcıların telif, kullanım ve atıf kurallarına uyulmalıdır. Kullanıcı, düzenlediği ya da paylaştığı görüntüler için gerekli haklara sahip olmalıdır. Sorumluluk reddi metni tek başına kullanım izni oluşturmaz.
 
-The `streetlevel` library is an independent third-party project and is not affiliated with Yandex or Google.
+`streetlevel` bağımsız bir üçüncü taraf kütüphanesidir; proje Google veya Yandex ile bağlantılı ya da onlar tarafından destekleniyor değildir.
 
-## Roadmap
+## 🤝 Katkıda bulunun
 
-- Better download progress and preview
-- Source attribution and export presets
-- Embedded viewer or smoother user-authorized capture workflow where permitted
-- Windows and Linux packaging
+Hata veya geliştirme önerileri için **Issues**, katkı göndermek için **Pull Requests** bölümünü kullanabilirsiniz.
 
-Contributions and bug reports are welcome through GitHub Issues and Pull Requests.
-# Görsel düzenleyici
-
-İndirilen tek panorama **Görsel Düzenleyici** ile açılabilir. 2:1 panoramalarda
-**360° perspektif** varsayılan olarak açıktır. **Bakış** aracı ile fareyi
-sürükleyerek yöne bakılır; tekerlek ile görüş açısı yakınlaştırılır/uzaklaştırılır.
-**Kadraj** aracıyla paylaşılacak alan işaretlenir. Ok, çember, dikdörtgen ve
-yazı eklenebilir; **Seç/Taşı** aracıyla nesneler taşınabilir, uçları
-çekilerek yeniden boyutlandırılabilir ve silinebilir. Renk, çizgi kalınlığı,
-yazı boyutu, geri al/yinele, PNG/JPEG kaydetme ve macOS panosuna kopyalama
-desteklenir.
-
-Perspektif çıktısı, bellek kullanımını sınırlandırmak amacıyla en fazla
-3840 piksel genişlikte oluşturulur; orijinal panorama dosyası değişmez.
+Planlanan geliştirmeler: indirme ilerlemesi ve önizleme, kaynak atfı, dışa aktarma şablonları, daha akıcı görüntüleyici ve diğer işletim sistemleri için paketleme.

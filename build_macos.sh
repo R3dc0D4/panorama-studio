@@ -64,8 +64,14 @@ if [[ ! "$APP_VERSION" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]; then
   exit 1
 fi
 APP_PLIST='dist/Panorama Studio.app/Contents/Info.plist'
-/usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $APP_VERSION" "$APP_PLIST"
-/usr/libexec/PlistBuddy -c "Set :CFBundleVersion $APP_VERSION" "$APP_PLIST"
+# PyInstaller versions differ in which keys they pre-populate.
+for VERSION_KEY in CFBundleShortVersionString CFBundleVersion; do
+  if /usr/libexec/PlistBuddy -c "Print :$VERSION_KEY" "$APP_PLIST" >/dev/null 2>&1; then
+    /usr/libexec/PlistBuddy -c "Set :$VERSION_KEY $APP_VERSION" "$APP_PLIST"
+  else
+    /usr/libexec/PlistBuddy -c "Add :$VERSION_KEY string $APP_VERSION" "$APP_PLIST"
+  fi
+done
 /usr/bin/plutil -lint "$APP_PLIST"
 
 echo ""

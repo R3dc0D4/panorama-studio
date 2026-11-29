@@ -1,0 +1,35 @@
+#!/bin/zsh
+# Build a self-contained Apple Silicon Yandex Panorama Downloader.app.
+set -euo pipefail
+cd "${0:A:h}"
+
+if ! command -v brew >/dev/null 2>&1; then
+  echo "Homebrew bulunamadı. Önce https://brew.sh adresinden kurun."
+  exit 1
+fi
+
+BREW_PREFIX="$(brew --prefix)"
+if [[ ! -x "$BREW_PREFIX/bin/python3" ]]; then
+  echo "Python 3 eksik. Homebrew ile kurulacak."
+  brew install python
+fi
+
+PY="$BREW_PREFIX/bin/python3"
+if ! "$PY" -c 'import tkinter' >/dev/null 2>&1; then
+  echo "Tkinter eksik. Homebrew python-tk kurulacak."
+  brew install python-tk
+fi
+if [[ ! -d .build-venv ]]; then
+  "$PY" -m venv .build-venv
+fi
+source .build-venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements-build.txt
+python -m pip install --no-deps streetlevel==0.13.0
+python -m PyInstaller --noconfirm --clean --windowed --name 'Panorama Studio' \
+  --collect-all PIL --collect-binaries pyexiv2 \
+  yandex_panorama_gui.py
+
+echo ""
+echo "Hazır: $(pwd)/dist/Panorama Studio.app"
+echo "Uygulamayı /Applications klasörüne taşıyabilirsiniz."

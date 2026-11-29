@@ -1,0 +1,32 @@
+name: macOS Uygulama Paketi
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  macos-arm64:
+    name: Apple Silicon macOS uygulaması
+    runs-on: macos-15
+    steps:
+      - name: Kaynak kodu al
+        uses: actions/checkout@v4
+
+      - name: Python ve Tkinter kur
+        run: brew install python@3.13 python-tk@3.13
+
+      - name: Panorama Studio.app oluştur
+        env:
+          PANORAMA_PYTHON: /opt/homebrew/opt/python@3.13/bin/python3.13
+        run: zsh build_macos.sh
+
+      - name: Uygulamayı ZIP paketine dönüştür
+        run: ditto -c -k --sequesterRsrc --keepParent 'dist/Panorama Studio.app' 'Panorama-Studio-macOS-Apple-Silicon.zip'
+
+      - name: ZIP paketini GitHub sürümüne ekle
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${GITHUB_REF_NAME}" 'Panorama-Studio-macOS-Apple-Silicon.zip' --clobber

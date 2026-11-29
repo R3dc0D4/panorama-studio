@@ -14,8 +14,16 @@ if [[ ! -x "$BREW_PREFIX/bin/python3" ]]; then
   brew install python
 fi
 
-PY="$BREW_PREFIX/bin/python3"
+PY="${PANORAMA_PYTHON:-$BREW_PREFIX/bin/python3}"
+if [[ ! -x "$PY" ]]; then
+  echo "Python bulunamadı: $PY"
+  exit 1
+fi
 if ! "$PY" -c 'import tkinter' >/dev/null 2>&1; then
+  if [[ -n "${PANORAMA_PYTHON:-}" ]]; then
+    echo "Seçilen Python sürümünde tkinter eksik: $PY"
+    exit 1
+  fi
   echo "Tkinter eksik. Homebrew python-tk kurulacak."
   brew install python-tk
 fi

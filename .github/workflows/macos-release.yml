@@ -38,7 +38,7 @@ jobs:
           hdiutil create -volname 'Panorama Studio' -srcfolder release-dmg -format UDZO -ov 'Panorama-Studio-macOS-Apple-Silicon.dmg'
 
       - name: Sertifika düzeltmesi sürümünü yayımla
-        if: github.event_name == 'push' && github.event.head_commit.message == 'release: v0.1.2 certificate fix'
+        if: "github.event_name == 'push' && github.event.head_commit.message == 'release: v0.1.2 certificate fix'"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

@@ -21,6 +21,10 @@ class PanoramaEditor(tk.Toplevel):
             self.source = img.convert("RGB")
         self.source.thumbnail((3072, 1536), Image.Resampling.LANCZOS)
         self.panorama = is_panorama_size(self.original_size)
+        # Yandex's partial-height panoramas often have the horizon below the
+        # image midpoint. Full 2:1 panoramas remain centered like Google.
+        self.partial_panorama = self.panorama and self.original_size[0] / self.original_size[1] > 2.2
+        self.horizon = tk.DoubleVar(value=.73 if self.partial_panorama else .5)
         self.perspective = tk.BooleanVar(value=self.panorama)
         self.title("Panorama Studio — Görsel Düzenleyici")
         self.geometry("1150x780")
@@ -29,7 +33,7 @@ class PanoramaEditor(tk.Toplevel):
         self.color = "#ff493d"
         self.stroke = tk.IntVar(value=4)
         self.fontsize = tk.IntVar(value=24)
-        self.yaw = 0.0; self.pitch = 0.0; self.fov = 85.0
+        self.yaw = 0.0; self.pitch = 0.0; self.fov = 70.0 if self.partial_panorama else 85.0
         self.shapes = []; self.crop = None; self.selected = None
         self.history = []; self.future = []
         self.drag = None; self.preview = None; self.cached = None
@@ -57,6 +61,10 @@ class PanoramaEditor(tk.Toplevel):
         ttk.Button(tools, text="Yinele", command=self.redo).pack(side="left")
         ttk.Button(tools, text="Seçileni Sil", command=self.delete).pack(side="left", padx=5)
         ttk.Button(tools, text="Sıfırla", command=self.reset).pack(side="left")
+        if self.partial_panorama:
+            ttk.Label(tools, text="Ufuk hizası").pack(side="left", padx=(12, 3))
+            ttk.Scale(tools, from_=.4, to=.85, variable=self.horizon,
+                      command=lambda _: self.redraw(), length=125).pack(side="left")
         ttk.Button(tools, text="Panoya Kopyala", command=self.copy_image).pack(side="right", padx=3)
         ttk.Button(tools, text="PNG/JPEG Kaydet…", command=self.export).pack(side="right", padx=5)
         self.canvas = tk.Canvas(self, bg="#23272d", highlightthickness=0)
@@ -102,7 +110,9 @@ class PanoramaEditor(tk.Toplevel):
     def reset(self):
         self.checkpoint()
         self.shapes = []; self.crop = None; self.selected = None
-        self.yaw = self.pitch = 0.0; self.fov = 85.0
+        self.yaw = self.pitch = 0.0
+        self.fov = 70.0 if self.partial_panorama else 85.0
+        self.horizon.set(.73 if self.partial_panorama else .5)
         self.cached = None; self.redraw()
 
     def toggle(self):
@@ -131,9 +141,11 @@ class PanoramaEditor(tk.Toplevel):
         h = max(1, round(w/ratio))
         self.size = (w, h)
         self.offset = ((self.canvas.winfo_width()-w)//2, (self.canvas.winfo_height()-h)//2)
-        key = (w, h, self.perspective.get(), round(self.yaw, 2), round(self.pitch, 2), round(self.fov, 2))
+        key = (w, h, self.perspective.get(), round(self.yaw, 2), round(self.pitch, 2),
+               round(self.fov, 2), round(self.horizon.get(), 3))
         if self.cached != key:
-            view = (perspective(self.source, w, h, self.yaw, self.pitch, self.fov) if self.perspective.get()
+            view = (perspective(self.source, w, h, self.yaw, self.pitch, self.fov,
+                                horizon=self.horizon.get()) if self.perspective.get()
                     else self.source.resize((w, h), Image.Resampling.LANCZOS))
             self.preview = ImageTk.PhotoImage(view)
             self.cached = key
@@ -277,7 +289,8 @@ class PanoramaEditor(tk.Toplevel):
         if self.perspective.get():
             w = 3840; h = round(w*self.size[1]/self.size[0])
             with Image.open(self.path) as src:
-                output = perspective(src, w, h, self.yaw, self.pitch, self.fov)
+                output = perspective(src, w, h, self.yaw, self.pitch, self.fov,
+                                     horizon=self.horizon.get())
         else:
             with Image.open(self.path) as src:
                 output = src.convert("RGB")

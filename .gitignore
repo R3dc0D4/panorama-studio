@@ -1,5 +1,7 @@
 .build-venv/
 .build-exiv2/
+.build-wheels/
+.build-repaired/
 .venv/
 build/
 dist/

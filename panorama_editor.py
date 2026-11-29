@@ -9,7 +9,7 @@ import tkinter as tk
 from tkinter import colorchooser, filedialog, messagebox, simpledialog, ttk
 
 from PIL import Image, ImageDraw, ImageFont, ImageTk
-from panorama_projection import perspective
+from panorama_projection import is_panorama_size, perspective
 
 
 class PanoramaEditor(tk.Toplevel):
@@ -20,7 +20,7 @@ class PanoramaEditor(tk.Toplevel):
             self.original_size = img.size
             self.source = img.convert("RGB")
         self.source.thumbnail((3072, 1536), Image.Resampling.LANCZOS)
-        self.panorama = 1.8 < self.original_size[0] / self.original_size[1] < 2.2
+        self.panorama = is_panorama_size(self.original_size)
         self.perspective = tk.BooleanVar(value=self.panorama)
         self.title("Panorama Studio — Görsel Düzenleyici")
         self.geometry("1150x780")
